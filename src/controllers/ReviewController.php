@@ -19,6 +19,9 @@ class ReviewController extends Controller
     protected array|bool|int $allowAnonymous = true;
 
     /**
+     * Ownership and the edit limit must throw, because `validate()` clears model errors. The limit
+     * is checked before `updateCount` is incremented.
+     *
      * @throws InvalidConfigException
      * @throws MethodNotAllowedHttpException
      * @throws BadRequestHttpException
@@ -41,15 +44,11 @@ class ReviewController extends Controller
         $review = Plugin::getInstance()->getReviews()->getReviewById($id, null);
 
         if (!$review) {
-            // The ID goes in as a parameter, not baked into the key — an interpolated key is a
-            // different string for every review and could never be translated.
             throw new NotFoundHttpException(Craft::t('product-review', 'Unable to find a review with the ID “{id}”', [
                 'id' => $id,
             ]));
         }
 
-        // This must throw rather than collect an error: validate() below clears the error bag,
-        // so anything recorded here would be discarded before it was ever checked.
         if ((int)$review->reviewerId !== (int)$currentUser->id) {
             throw new ForbiddenHttpException(Craft::t(
                 'product-review',
@@ -57,8 +56,6 @@ class ReviewController extends Controller
             ));
         }
 
-        // Checked before the increment, so the limit is compared against the number of edits
-        // already made. The review window is handled by the model's validation rules instead.
         if ($review->getHasReachedEditLimit()) {
             throw new BadRequestHttpException(Craft::t(
                 'product-review',

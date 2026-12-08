@@ -11,50 +11,16 @@ use craft\web\View;
 use Throwable;
 
 /**
- * Base class for the read-only review lists that can be added to a field layout.
- *
- * These are UI elements rather than fields on purpose: reviews are written by customers on the
- * front end, so there is nothing for an author to fill in here, and nothing to store on the
- * element being edited. Making it a UI element also leaves the decision with the developer, who
- * drags it into the field layout for the product types, orders or users that should show it,
- * instead of the plugin forcing a panel onto every edit screen.
- *
- * Each subclass says which element type it belongs to, which reviews to look up for it, and which
- * parts of a review to render. Plugin::registerFieldLayoutUiElements() decides which are offered
- * to a given field layout, so a subclass is never listed on a layout it cannot resolve reviews for.
- *
- * The list is paged rather than truncated. The first page is rendered inline with the edit screen;
- * later pages are fetched from ReviewCpController::actionGetElementReviews(), which resolves the
- * subclass back through self::SOURCES and re-renders the same card partial.
+ * A read-only, paged review list for a field layout. A UI element, not a field, because there is
+ * nothing to fill in or store. `SOURCES` is the allow-list for the paging endpoint.
  */
 abstract class BaseReviewsUiElement extends BaseUiElement
 {
-    /**
-     * Reviews rendered per page.
-     *
-     * A popular product can hold thousands of reviews, and this sits inside an edit screen that
-     * has other work to do, so the panel pages through them instead of listing them all.
-     */
     public const PAGE_SIZE = 10;
 
-    /**
-     * Characters of a comment shown before it is collapsed behind a "Show more" toggle.
-     *
-     * Counted against the comment's plain text, not its stored HTML, so the length a reader sees
-     * is the length being measured. Reviews vary from a few words to several paragraphs, and
-     * without a cap one long comment pushes every other review off the screen.
-     */
     public const COMMENT_MAX_LENGTH = 300;
 
-    /**
-     * The UI element for each source key, for the paging endpoint.
-     *
-     * The key travels to the browser and back, so this doubles as the allow-list: a key that is
-     * not here resolves to nothing, and the endpoint rejects the request rather than accepting
-     * criteria from the client.
-     *
-     * @var array<string, class-string<self>>
-     */
+    /** @var array<string, class-string<self>> */
     public const SOURCES = [
         'product' => ProductReviews::class,
         'order' => OrderReviews::class,
@@ -86,10 +52,8 @@ abstract class BaseReviewsUiElement extends BaseUiElement
     /**
      * Returns the criteria that selects the reviews for the given element ID.
      *
-     * Keyed off the ID rather than the element so the paging endpoint can build the same criteria
-     * without re-resolving the element. That matters on an edit screen, where the element in hand
-     * is often a provisional draft whose ID is its own rather than the canonical one's — the panel
-     * would page against a different element than it first rendered.
+     * Takes an ID so paging builds the same criteria as the first render, even when the element
+     * being edited is a provisional draft.
      *
      * @return array in the shape accepted by services\Reviews::getReviews()
      */
@@ -176,29 +140,23 @@ abstract class BaseReviewsUiElement extends BaseUiElement
     }
 
     /**
-     * @inheritdoc
+     * Renders nothing for unsaved elements, mismatched types (Commerce shares product layouts with
+     * variants), or users without the view permission.
+     *
      * @throws Throwable if the template cannot be rendered
      */
     public function formHtml(?ElementInterface $element = null, bool $static = false): ?string
     {
-        // No element, or one that has never been saved: the field layout designer renders the
-        // selector rather than this, so the only way to get here without an ID is a brand new
-        // element, which cannot have been reviewed yet.
         if ($element === null || $element->id === null) {
             return null;
         }
 
-        // A layout is only offered the subclass matching its type, but layouts are shared and
-        // reused. Commerce hands the product layout's saved config to variants, for one. Bail
-        // rather than resolve an ID against the wrong table and show unrelated reviews.
         $elementType = static::elementType();
 
         if (!$element instanceof $elementType) {
             return null;
         }
 
-        // Same gate as the plugin's own control panel section. Being able to edit a product does
-        // not imply being allowed to read what customers wrote about it.
         if (!Craft::$app->getUser()->checkPermission(Plugin::PERMISSION_VIEW_REVIEWS)) {
             return null;
         }

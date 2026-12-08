@@ -20,6 +20,9 @@ class ProductQueryBehavior extends Behavior
         ];
     }
 
+    /**
+     * `COALESCE` scores unrated products 0, since PostgreSQL would sort their NULL first.
+     */
     public function afterPrepare(): void
     {
         /** @var ProductQuery $productQuery */
@@ -33,8 +36,6 @@ class ProductQueryBehavior extends Behavior
         $productQuery->subQuery->leftJoin([
             'reviews' => $reviewAverageQuery,
         ], '[[reviews.productId]] = [[commerce_products.id]]');
-        // A product with no review rows has nothing to join, and PostgreSQL sorts that NULL first
-        // in a descending sort.
         $productQuery->subQuery->addSelect([
             'averageRating' => new Expression('COALESCE([[reviews.averageRating]], 0)'),
         ]);
@@ -56,29 +57,15 @@ class ProductQueryBehavior extends Behavior
     }
 
     /**
-     * Builds the Bayesian aggregate: `(sum of ratings + m * C) / (number of ratings + m)`, where
-     * `C` is the mean across every rated review in the catalogue and `m` is the prior weight.
-     *
-     * `C` arrives as a cached constant rather than a subquery. Computing it in SQL made every
-     * product query read the whole reviews table a second time, and it is the same value for every
-     * row — see `Reviews::getCatalogueAverageRating()`.
-     *
-     * A product with no rating at all short-circuits to 0 rather than to `C`. Reviews are created
-     * empty and filled in later, so a product awaiting its first rating would otherwise inherit the
-     * catalogue average and outrank products that have genuinely been rated poorly — and it would
-     * sort differently from a product with no reviews at all, which the outer select scores 0.
+     * Builds `(sum + m * C) / (count + m)`, with `C` the cached catalogue average. Unrated products
+     * score 0. The plugin's own numbers are interpolated, avoiding parameters bound through a
+     * joined subquery. `SUM` is cast for exact division, and `%F` ignores locale.
      */
     private function bayesianExpression(int $priorWeight): string
     {
-        // Interpolated rather than bound: both values are numbers the plugin produces, so there is
-        // nothing to inject, and a bound parameter would have to survive being nested in a subquery
-        // that is then joined.
         $priorWeight = max(0, $priorWeight);
         $catalogueAverage = Plugin::getInstance()->getReviews()->getCatalogueAverageRating();
 
-        // SUM() is cast before dividing so the division stays exact on databases where integer over
-        // integer truncates. %F rather than %f, so a locale that writes decimals with a comma
-        // cannot produce invalid SQL.
         return sprintf(
             'CASE WHEN COUNT(reviews.rating) = 0 THEN 0 ELSE CAST((CAST(SUM(reviews.rating) as decimal(20,4)) + (%1$d * %2$s)) / (COUNT(reviews.rating) + %1$d) as decimal(10,2)) END',
             $priorWeight,

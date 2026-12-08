@@ -1,8 +1,5 @@
 <?php
 
-/**
- */
-
 namespace aodihis\productreview\db;
 
 abstract class Table

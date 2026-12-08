@@ -10,6 +10,7 @@
 - Added contributor documentation recording engineering decisions, product decisions and codebase rules.
 - Added Mago formatting and linting, a pre-commit hook, and unit and integration tests for contributors.
 - Fixed two broken documentation links in the README.
+- Cleaned up the code to pass linting without a baseline.
 
 ## 5.2.0 - 2026-08-30
 
