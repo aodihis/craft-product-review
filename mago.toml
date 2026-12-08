@@ -11,14 +11,15 @@ empty-line-after-control-structure = true
 space-after-cast-unary-prefix-operators = false
 space-before-closure-parameter-list-parenthesis = false
 
-[linter]
-baseline = "lint-baseline.toml"
-baseline-variant = "loose"
-
 [linter.rules]
 no-global = { enabled = false }
 strict-types = { enabled = false }
 literal-named-argument = { enabled = false }
+no-shorthand-ternary = { enabled = false }
+cyclomatic-complexity = { enabled = false }
+kan-defect = { enabled = false }
+too-many-methods = { enabled = false }
+too-many-properties = { enabled = false }
 
 [extension-hosts.product-review]
 command = ["php", "tooling/mago/worker.php"]

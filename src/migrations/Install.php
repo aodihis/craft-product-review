@@ -1,8 +1,5 @@
 <?php
 
-/**
- */
-
 namespace aodihis\productreview\migrations;
 
 use aodihis\productreview\db\Table;
@@ -97,14 +94,12 @@ class Install extends Migration
     }
 
     /**
-     * Creates the indexes.
+     * Creates the indexes. The `productId` index backs a foreign key, so it stays beside the
+     * covering one.
      */
     public function createIndexes(): void
     {
         $this->createIndex(null, Table::PRODUCT_REVIEW_REVIEWS, 'productId');
-        // Covers the grouped average every product query joins, so it reads the index rather than
-        // the rows. The `productId` index above is left in place: it backs the foreign key, and
-        // dropping an index a foreign key is using is not worth the upgrade risk to save the space.
         $this->createIndex(null, Table::PRODUCT_REVIEW_REVIEWS, ['productId', 'rating']);
         $this->createIndex(null, Table::PRODUCT_REVIEW_REVIEWS, 'reviewerId');
         $this->createIndex(null, Table::PRODUCT_REVIEW_REVIEWS, 'orderId');

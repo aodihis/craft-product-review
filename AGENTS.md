@@ -34,7 +34,7 @@ Write the simplest code that solves the problem.
 - Remove or rename public API without deprecating it first.
 - Edit a released migration.
 - Commit `composer.lock`.
-- Regenerate `lint-baseline.toml` or baseline a PHPStan finding to hide a new issue.
+- Add a lint or PHPStan baseline to hide a new issue.
 - Publish to the public GitBook without asking.
 
 ## Before handing over

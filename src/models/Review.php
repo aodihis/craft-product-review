@@ -47,7 +47,6 @@ class Review extends Model
     private ?Product $_product = null;
     private ?User $_reviewer = null;
 
-    /** Memoized output of renderComment(), and the comment value it was produced from. */
     private ?Markup $_rendered = null;
     private ?string $_renderedFor = null;
 
@@ -90,9 +89,7 @@ class Review extends Model
     public function setVariants(array $variants): void
     {
         $this->_variants = $variants;
-        $this->variantIds = array_map(static function($variant) {
-            return $variant->id;
-        }, $variants);
+        $this->variantIds = array_map(static fn($variant) => $variant->id, $variants);
     }
 
     public function addVariant(Variant $variant): void
@@ -125,23 +122,8 @@ class Review extends Model
     }
 
     /**
-     * Whether this review can no longer be written to.
-     *
-     * A review locks as soon as it has been submitted. `updateCount` is incremented on every save
-     * including the first, so `> 0` means "already submitted" — the same signal getStatus() uses to
-     * decide `live`.
-     *
-     * Note this ignores `Settings::$maxReviewLimit`. That setting is not configurable yet (see the
-     * deferred settings work), and `updateCount` does not yet mean what its name suggests: it
-     * counts submissions rather than *updates* made after the initial one. Rather than compare
-     * against a limit that cannot be changed and a count that does not match its own name, the rule
-     * is stated plainly here.
-     *
-     * When the limit becomes a real setting, this is the method to change — and `updateCount` will
-     * need to stop counting the first submission, or the limit will be off by one.
-     *
-     * Deliberately not keyed off `comment`: the comment is optional, so a rating-only review would
-     * never lock.
+     * A review locks once submitted. `updateCount` includes the first save, and `maxReviewLimit`
+     * is deliberately ignored. The comment is optional, so it cannot be the signal.
      */
     public function getHasReachedEditLimit(): bool
     {
@@ -162,44 +144,29 @@ class Review extends Model
     }
 
     /**
-     * Whether the window for leaving this review has closed.
-     *
-     * Mirrors the `pending` condition in Reviews::_buildReviewQuery(), which selects rows
-     * where `NOW() < dateCreated + maxDaysToReview` — so the window is open up to the
-     * deadline and closed once it is reached.
+     * Whether the review window has closed. Must match the status conditions in the Reviews
+     * service. The date is cloned because `modify()` mutates it.
      */
     public function getIsPastReviewWindow(): bool
     {
         $maxDaysToReview = Plugin::getInstance()->getSettings()->maxDaysToReview;
 
-        // 0 means the review window never closes.
         if ($maxDaysToReview === 0) {
             return false;
         }
 
-        // An unsaved review has no creation date, so its window cannot have elapsed.
         if ($this->dateCreated === null) {
             return false;
         }
 
-        // DateTime::modify() mutates in place — clone, or this shifts $this->dateCreated
-        // forward every time the status or editability is read.
-        $deadline = (clone $this->dateCreated)->modify("+ $maxDaysToReview day");
+        $deadline = (clone $this->dateCreated)->modify("+ {$maxDaysToReview} day");
 
         return $deadline <= new DateTime('now');
     }
 
     /**
-     * Validates that the review window is still open.
-     *
-     * This lives in the rules rather than the controller so that a closed window fails like
-     * any other validation error — the form re-renders with a message instead of an error
-     * page — and so the check also applies on the service path, where saveReview() validates.
-     *
-     * The edit limit from getIsEditable() is deliberately *not* checked here. The controller
-     * increments updateCount before validating, so evaluating the limit at this point would
-     * compare the post-increment value and silently tighten the allowance by one. It stays a
-     * precondition, checked before the increment.
+     * Fails like any validation error when the window has closed. The edit limit is not checked
+     * here, because the controller increments `updateCount` before validating.
      */
     public function validateReviewWindow(string $attribute): void
     {
@@ -209,23 +176,8 @@ class Review extends Model
     }
 
     /**
-     * Renders the comment as HTML that is safe to output.
-     *
-     * This is the method to reach for when displaying a comment in a template. It runs the stored
-     * value through HTML Purifier and returns `Twig\Markup`, so Twig will not escape it and no
-     * `|raw` is needed at the call site:
-     *
-     * ```twig
-     * {{ review.renderComment() }}
-     * ```
-     *
-     * Deliberately a method rather than a `get`ter-backed property: purifying is not free, and a
-     * property would read like a field lookup in a loop over many reviews. The result is memoized
-     * per comment value, so repeated calls on the same model cost nothing.
-     *
-     * Comments are already sanitized on save, but rows written before that was added are still
-     * raw, so this purifies again rather than trusting what is in the database. Purifying twice is
-     * harmless — the same configuration is used in both places.
+     * Returns the comment as safe HTML, so templates need no `|raw`. Purifies again because older
+     * rows were stored unsanitized, and memoizes the result per comment.
      */
     public function renderComment(): ?Markup
     {
@@ -243,9 +195,13 @@ class Review extends Model
 
     public function getCpViewUrl(): string
     {
-        return UrlHelper::cpUrl("product-review/review/$this->id");
+        return UrlHelper::cpUrl("product-review/review/{$this->id}");
     }
 
+    /**
+     * The length limit is omitted when 0. It measures the comment before sanitizing, which can
+     * lengthen it.
+     */
     protected function defineRules(): array
     {
         $settings = Plugin::getInstance()->getSettings();
@@ -271,18 +227,9 @@ class Review extends Model
             'integer',
             'min' => 1,
             'max' => $maxRating,
-            'when' => function($model) {
-                return $model->updateCount > 0;
-            },
+            'when' => static fn($model) => $model->updateCount > 0,
         ];
 
-        // 0 means no limit, so the rule is left out entirely rather than added with a max of zero.
-        //
-        // This measures the comment as the reviewer typed it. Reviews::saveReview() validates
-        // before it calls sanitizeComment(), so the value in hand here has not been through HTML
-        // Purifier yet — which is the point. Purifying can lengthen a comment, so counting after
-        // it would reject people for characters they never wrote. Moving the sanitize call above
-        // the validate call would silently break that.
         if ($settings->maxCharactersPerReview > 0) {
             $rules[] = ['comment', 'string', 'max' => $settings->maxCharactersPerReview];
         }

@@ -17,7 +17,8 @@ use yii\web\Response;
 class ReviewCpController extends Controller
 {
     /**
-     * @inheritdoc
+     * Every action reads review data, so all of them need the view permission.
+     *
      * @throws ForbiddenHttpException
      */
     public function beforeAction($action): bool
@@ -26,8 +27,6 @@ class ReviewCpController extends Controller
             return false;
         }
 
-        // Every action here reads review data, including the two search endpoints, which
-        // otherwise expose user and product records to anyone who can reach the control panel.
         $this->requirePermission(Plugin::PERMISSION_VIEW_REVIEWS);
 
         return true;
@@ -51,15 +50,8 @@ class ReviewCpController extends Controller
     }
 
     /**
-     * Returns one page of review cards for a field layout panel.
-     *
-     * The panel renders its first page inline with the edit screen; this serves the rest. It
-     * returns rendered markup rather than JSON rows so the cards keep a single definition in
-     * `_review-cards.twig`, instead of being rebuilt a second time in JavaScript.
-     *
-     * `source` names the UI element, and is checked against BaseReviewsUiElement::SOURCES, so the
-     * criteria are always built by the plugin. The client only ever chooses which of the three
-     * panels it is, and which element ID to page — never what to select on.
+     * Returns one page of review cards as markup. The client names a panel and an element ID only,
+     * never query criteria. The total is recounted, and a page past the end returns the last one.
      *
      * @throws BadRequestHttpException if the request is not for JSON, or names no known source
      * @throws Throwable if the cards cannot be rendered
@@ -75,16 +67,12 @@ class ReviewCpController extends Controller
         $uiElement = BaseReviewsUiElement::fromSourceKey($source);
 
         if ($uiElement === null) {
-            throw new BadRequestHttpException("Unknown review source: $source");
+            throw new BadRequestHttpException("Unknown review source: {$source}");
         }
 
-        // Recounted per request rather than trusted from the client: reviews can land between
-        // pages, and the footer has to agree with what is actually there.
         $total = $uiElement->totalReviews($elementId);
         $totalPages = (int)ceil($total / BaseReviewsUiElement::PAGE_SIZE);
 
-        // A page past the end returns the last one instead of an empty list, which is what a stale
-        // footer or a deleted review would otherwise leave the reader looking at.
         $page = $totalPages > 0 ? min($page, $totalPages) : 1;
 
         return $this->asJson([
@@ -96,6 +84,9 @@ class ReviewCpController extends Controller
     }
 
     /**
+     * Products and reviewers can be null when soft-deleted. Comments are stripped of tags because
+     * the table truncates and uses `innerHTML`. Guests are named by email.
+     *
      * @throws InvalidConfigException
      * @throws BadRequestHttpException
      */
@@ -129,9 +120,6 @@ class ReviewCpController extends Controller
 
         $rows = [];
         foreach ($reviews as $review) {
-            // Both can be null while the review row still exists: a soft-deleted user or product
-            // stays in the trash until garbage collection, so the row's foreign key has not
-            // cascaded yet but the element no longer resolves.
             $product = $review->getProduct();
             $reviewer = $review->getReviewer();
 
@@ -142,13 +130,8 @@ class ReviewCpController extends Controller
                     'cpEditUrl' => $product?->getCpEditUrl() ?: '',
                 ],
                 'rating' => $review->rating,
-                // Tags stripped, not the stored HTML: the column truncates and the table writes
-                // it through innerHTML, so markup would either be escaped into visible tags or
-                // sliced mid-element. The JS escapes this again before rendering.
                 'comment' => strip_tags((string)$review->comment) ?: Craft::t('product-review', 'No feedback'),
                 'reviewer' => [
-                    // Guest customers have neither a username nor a name, so fall back to the
-                    // email — otherwise their reviews render with a blank author.
                     'name' => $reviewer
                         ? ($reviewer->fullName ?: ($reviewer->username ?: $reviewer->email))
                         : Craft::t('product-review', 'Deleted user'),

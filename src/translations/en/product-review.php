@@ -11,7 +11,6 @@
  */
 
 return [
-    // Control panel
     'Product Review' => 'Product Review',
     'View product reviews' => 'View product reviews',
     'Rating' => 'Rating',
@@ -32,7 +31,6 @@ return [
     'Live' => 'Live',
     'Expired' => 'Expired',
 
-    // Field layout review panels
     'Product Reviews' => 'Product Reviews',
     'Order Reviews' => 'Order Reviews',
     'Customer Reviews' => 'Customer Reviews',
@@ -46,7 +44,6 @@ return [
     'Page {page} of {totalPages}' => 'Page {page} of {totalPages}',
     'Couldn’t load reviews.' => 'Couldn’t load reviews.',
 
-    // Settings
     'Order Status to review' => 'Order Status to review',
     'Purchased products can be reviewed once the order reaches the following status.' => 'Purchased products can be reviewed once the order reaches the following status.',
     'Maximum days to review (put 0 if you want infinite.)' => 'Maximum days to review (put 0 if you want infinite.)',
@@ -60,7 +57,6 @@ return [
     'Bayesian prior weight' => 'Bayesian prior weight',
     'Only used by the Bayesian average. How many reviews a product needs before its own rating outweighs the site-wide average. Put 0 to turn the adjustment off.' => 'Only used by the Bayesian average. How many reviews a product needs before its own rating outweighs the site-wide average. Put 0 to turn the adjustment off.',
 
-    // Saving a review
     'Review saved.' => 'Review saved.',
     'Unable to save review.' => 'Unable to save review.',
     'You are not permitted to update this review.' => 'You are not permitted to update this review.',
