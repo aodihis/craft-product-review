@@ -68,6 +68,14 @@ Whether reviews have already been created for that order. Used to keep repeated 
 
 Creates one review per product on the order. Does nothing if the order has already been processed, or if it has no customer at all.
 
+`getCatalogueAverageRating()`
+
+The average of every submitted rating in your store, as a float. This is what the `bayesian` rating algorithm pulls each product towards. The value is cached for an hour, and is `0.0` when nothing has been rated.
+
+`invalidateCatalogueAverageRating()`
+
+Clears that cached value so it is worked out again the next time it is needed. `saveReview()` does this for you when a rating changes.
+
 `sanitizeComment(?string $comment)`
 
 Runs a comment through HTML Purifier with the same configuration as Twig's `|purify` filter. Called automatically by `saveReview()`.
