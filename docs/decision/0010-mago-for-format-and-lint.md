@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-09
+- **Amended by:** [0011](0011-no-lint-baseline.md), which replaces the baseline point
 
 ## Context
 

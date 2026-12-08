@@ -58,8 +58,8 @@ class ProductQueryBehavior extends Behavior
 
     /**
      * Builds `(sum + m * C) / (count + m)`, with `C` the cached catalogue average. Unrated products
-     * score 0. Numbers are interpolated safely: `SUM` is cast to keep division exact, and `%F`
-     * ignores locale.
+     * score 0. The plugin's own numbers are interpolated, avoiding parameters bound through a
+     * joined subquery. `SUM` is cast for exact division, and `%F` ignores locale.
      */
     private function bayesianExpression(int $priorWeight): string
     {
