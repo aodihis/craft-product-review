@@ -9,6 +9,7 @@
 - Stopped tracking `composer.lock`, which Composer ignores when a site installs the plugin.
 - Added contributor documentation recording engineering decisions, product decisions and codebase rules.
 - Added Mago formatting and linting, a pre-commit hook, and unit and integration tests for contributors.
+- Fixed two broken documentation links in the README.
 
 ## 5.2.0 - 2026-08-30
 

@@ -2,6 +2,25 @@
 
 Run `composer check` first.
 
+## Local site
+
+Use a Craft 5 site with Commerce 5, and require your checkout as a Composer path repository so edits apply without reinstalling:
+
+```json
+"repositories": [
+    { "type": "path", "path": "../product-review" }
+]
+```
+
+```bash
+composer require aodihis/product-review:@dev
+php craft plugin/install product-review
+```
+
+- In a container, `path` is the path inside the container, so mount the checkout there. A Unix-style shell on Windows can mangle container paths.
+- Choose an order status in the plugin settings, or no reviews are created.
+- `composer install` enables the pre-commit hook unless you already set a hooks path. `composer hooks` does the same.
+
 | Tests | Run with | Needs |
 | --- | --- | --- |
 | Unit, in `tests/unit/` | `composer test` | Nothing else |
