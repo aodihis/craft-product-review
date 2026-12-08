@@ -94,5 +94,5 @@ And show them on the product page:
 {% endfor %}
 ```
 
-See [Building a review form](docs/review-form.md) and
-[Displaying reviews](docs/displaying-reviews.md) for the full picture.
+See [Submitting a review](docs/reviews/submitting-a-review.md) and
+[Displaying reviews](docs/reviews/displaying-reviews.md) for the full picture.
