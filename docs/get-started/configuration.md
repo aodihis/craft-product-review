@@ -47,20 +47,20 @@ To make the difference concrete, on a store whose catalogue averages 3.7:
 | Reviews | Plain average | Bayesian, weight 10 |
 | --- | --- | --- |
 | 200 reviews averaging 4.8 | 4.80 | 4.75 |
-| 3 reviews averaging 4.67 | 4.67 | 3.94 |
-| 1 review of 5 stars | 5.00 | 3.84 |
-| 1 review of 1 star | 1.00 | 3.48 |
+| 3 reviews averaging 4.67 | 4.67 | 3.92 |
+| 1 review of 5 stars | 5.00 | 3.82 |
+| 1 review of 1 star | 1.00 | 3.45 |
 | 300 reviews averaging 3.0 | 3.00 | 3.02 |
 
 Two things to weigh before switching:
 
-* **The adjusted number is what customers see.** A product with a single 5-star review displays 3.84, not 5. If you print `averageRating` on a product page, choose `bayesian` only if you are happy showing that. You can also keep `average` and rank by something else in your own template.
+* **The adjusted number is what customers see.** A product with a single 5-star review displays 3.82, not 5. If you print `averageRating` on a product page, choose `bayesian` only if you are happy showing that. You can also keep `average` and rank by something else in your own template.
 * **Products with no ratings score `0` under both algorithms**, so they sort last either way.
 
 Switching algorithms takes effect immediately and changes nothing that is stored, so you can move between them freely.
 
 {% hint style="info" %}
-The catalogue average behind `bayesian` is cached for an hour, and refreshed as soon as a review is submitted. If you change ratings directly in the database, expect up to an hour before it is reflected.
+The catalogue average behind `bayesian` is cached for an hour, and refreshed as soon as a review is submitted. When reviews are removed because a product, order or customer is permanently deleted, expect up to an hour before the average reflects it.
 {% endhint %}
 
 ### Control Panel

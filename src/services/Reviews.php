@@ -32,8 +32,8 @@ class Reviews extends Component
      * nothing — so serving a slightly old one costs accuracy that rounding to two decimal places
      * throws away anyway.
      *
-     * Saving a review clears it, so this window only bounds changes made outside this service, such
-     * as the cascaded delete when a product is removed.
+     * Saving a changed rating clears it, so this window only bounds changes made outside this
+     * service, such as the cascaded delete when a product is removed.
      */
     public const CATALOGUE_AVERAGE_CACHE_DURATION = 3600;
 
@@ -188,6 +188,10 @@ class Reviews extends Component
         // reviewer typed it, and purifying first would count characters they never wrote.
         $model->comment = $this->sanitizeComment($model->comment);
 
+        // Only a changed rating can move the catalogue average. Placeholder reviews are created for
+        // every order with no rating, and clearing the cache for those would defeat it.
+        $ratingChanged = $record->rating != $model->rating;
+
         $fields = [
             'productId',
             'orderId',
@@ -226,7 +230,9 @@ class Reviews extends Component
         }
 
         // After the commit, so a rolled back save cannot throw away a still-correct cached value.
-        $this->invalidateCatalogueAverageRating();
+        if ($ratingChanged) {
+            $this->invalidateCatalogueAverageRating();
+        }
 
         return true;
     }

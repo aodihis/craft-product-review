@@ -5,7 +5,7 @@
 - Added a `ratingAlgorithm` setting, choosing between the plain `average` and a `bayesian` average that weights a product’s rating by how many reviews it has. It defaults to `average`, which is the existing behaviour.
 - Added a `bayesianPriorWeight` setting, controlling how many reviews a product needs before its own rating outweighs the catalogue average. It defaults to `10`.
 - Improved product query performance by indexing the columns the average-rating aggregate reads, which measured about four times faster on a catalogue of 20,000 products and 400,000 reviews.
-- Cached the catalogue-wide average the Bayesian algorithm needs, so choosing it no longer costs an extra read of every review on each product query.
+- Fixed `averageRating` being empty rather than `0` for products with no reviews, which sorted them first on PostgreSQL.
 - Stopped tracking `composer.lock`, which Composer ignores when a site installs the plugin.
 
 ## 5.2.0 - 2026-08-30

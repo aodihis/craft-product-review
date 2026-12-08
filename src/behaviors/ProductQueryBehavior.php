@@ -35,7 +35,9 @@ class ProductQueryBehavior extends Behavior
             ->groupBy(['reviews.productId']);
 
         $productQuery->subQuery->leftJoin(['reviews' => $reviewAverageQuery], '[[reviews.productId]] = [[commerce_products.id]]');
-        $productQuery->subQuery->addSelect('reviews.averageRating as averageRating');
+        // A product with no review rows has nothing to join, and PostgreSQL sorts that NULL first
+        // in a descending sort.
+        $productQuery->subQuery->addSelect(['averageRating' => new Expression('COALESCE([[reviews.averageRating]], 0)')]);
         $productQuery->query->addSelect('subquery.averageRating as averageRating');
     }
 
@@ -64,7 +66,7 @@ class ProductQueryBehavior extends Behavior
      * A product with no rating at all short-circuits to 0 rather than to `C`. Reviews are created
      * empty and filled in later, so a product awaiting its first rating would otherwise inherit the
      * catalogue average and outrank products that have genuinely been rated poorly — and it would
-     * sort differently from a product with no reviews at all, which the left join already scores 0.
+     * sort differently from a product with no reviews at all, which the outer select scores 0.
      */
     private function bayesianExpression(int $priorWeight): string
     {
@@ -78,7 +80,7 @@ class ProductQueryBehavior extends Behavior
         // integer truncates. %F rather than %f, so a locale that writes decimals with a comma
         // cannot produce invalid SQL.
         return sprintf(
-            'CASE WHEN COUNT(reviews.rating) = 0 THEN 0 ELSE CAST((CAST(SUM(reviews.rating) as decimal(10,4)) + (%1$d * %2$s)) / (COUNT(reviews.rating) + %1$d) as decimal(10,2)) END',
+            'CASE WHEN COUNT(reviews.rating) = 0 THEN 0 ELSE CAST((CAST(SUM(reviews.rating) as decimal(20,4)) + (%1$d * %2$s)) / (COUNT(reviews.rating) + %1$d) as decimal(10,2)) END',
             $priorWeight,
             sprintf('%.4F', $catalogueAverage)
         );
