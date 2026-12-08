@@ -94,6 +94,15 @@ Do not run `composer fix-cs` on Windows without checking the diff first. Every f
 CRLF in the working copy, `.gitattributes` normalises to LF on commit, and ECS wants to rewrite all
 of them. The result is a diff touching every file and burying the real change.
 
+## Rules and decisions
+
+Read the matching file in `docs/rules/` (`architecture`, `backend`, `frontend`, `packages`,
+`testing`) before changing that area. Check `docs/decision/` (engineering) and `docs/product/`
+(product) before reversing how something works, and add a record when you make a new decision.
+
+These three folders are for contributors, not part of the user manual: the manual's writing rules
+below do not apply to them, and they stay out of `docs/SUMMARY.md`.
+
 ## Conventions
 
 - Services are registered in `plugin/Services.php` and reached via `Plugin::getInstance()->getReviews()`.
@@ -119,15 +128,11 @@ of them. The result is a diff touching every file and burying the real change.
   | Context | Use |
   | --- | --- |
   | HTML, in a template | `{{ review.renderComment() }}` — purifies and returns `Twig\Markup`, so no `|raw` is needed |
-  | Plain text (CSV, email, feeds) | `{{ review.plainComment }}` — strips tags *and* decodes entities |
+  | Plain text, in a template | `{{ review.comment }}` — Twig escapes it, so never add `|raw` |
   | Control panel JavaScript | `Craft.escapeHtml(...)` — `VueAdminTable` truncates, then writes via `innerHTML` |
 
-  `plainComment` returns *decoded* text, so it must never be paired with `|raw`: a comment stored as
-  `&lt;script&gt;` comes back as `<script>`. Twig escapes it by default, which is what makes
-  `{{ review.plainComment }}` safe.
-
   Note purifying stores HTML, so a bare `&` is saved as `&amp;` — correct as HTML, visible as an
-  entity anywhere the comment is treated as plain text, which is what `plainComment` is for.
+  entity anywhere the comment is treated as plain text.
 
 ## Never remove a public API outright — deprecate it first
 
@@ -135,7 +140,7 @@ Anything a site can call is public API, and removing it breaks their templates o
 includes more than it looks like:
 
 - service methods on `Reviews` (reachable as `Plugin::getInstance()->getReviews()`)
-- model accessors used from Twig — `review.status`, `review.plainComment`, `review.renderComment()`
+- model accessors used from Twig — `review.status`, `review.renderComment()`
 - behavior methods — `product.getReviews()`, `product.getRatingCountInList()`,
   `user.getReviewHistory()`, `user.getWaitingToReviewItems()`
 - the `craft.productReview` variable and everything on it
@@ -265,11 +270,3 @@ This is separate from the changelog, and does not replace it. The changelog says
 this release* in one line; the docs say *how the thing works* for someone who was not watching.
 A user-facing change usually needs both, and adding a setting needs `docs/settings.md` as well as
 the changelog line.
-
-## Watch out for
-
-There is a standing audit in `issues.md` (git-excluded, local only) covering known bugs — a broken
-authorization check in `ReviewController`, inverted review-window logic in `Review::getStatus()` /
-`getIsEditable()`, in-place `DateTime` mutation, MySQL-only SQL, and missing CP permissions. Read it
-before changing those areas so you do not "fix" something into a known trap, and update it when you
-resolve an entry.
