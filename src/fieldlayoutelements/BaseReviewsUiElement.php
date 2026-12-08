@@ -153,18 +153,26 @@ abstract class BaseReviewsUiElement extends BaseUiElement
      */
     public function cardsHtml(int $elementId, int $page): string
     {
-        $reviews = Plugin::getInstance()->getReviews()->getReviews(
-            $this->criteria($elementId),
-            'dateCreated DESC',
-            self::PAGE_SIZE,
-            (max($page, 1) - 1) * self::PAGE_SIZE,
-        );
+        $reviews = Plugin::getInstance()
+            ->getReviews()
+            ->getReviews(
+                $this->criteria($elementId),
+                'dateCreated DESC',
+                self::PAGE_SIZE,
+                (max($page, 1) - 1) * self::PAGE_SIZE,
+            );
 
-        return Craft::$app->getView()->renderTemplate('product-review/_fieldlayoutelements/_review-cards.twig', [
-            'reviews' => $reviews,
-            'columns' => $this->columns(),
-            'maxCommentLength' => self::COMMENT_MAX_LENGTH,
-        ], View::TEMPLATE_MODE_CP);
+        return Craft::$app
+            ->getView()
+            ->renderTemplate(
+                'product-review/_fieldlayoutelements/_review-cards.twig',
+                [
+                    'reviews' => $reviews,
+                    'columns' => $this->columns(),
+                    'maxCommentLength' => self::COMMENT_MAX_LENGTH,
+                ],
+                View::TEMPLATE_MODE_CP,
+            );
     }
 
     /**
@@ -197,15 +205,21 @@ abstract class BaseReviewsUiElement extends BaseUiElement
 
         $total = $this->totalReviews($element->id);
 
-        $html = Craft::$app->getView()->renderTemplate('product-review/_fieldlayoutelements/reviews.twig', [
-            'heading' => $this->selectorLabel(),
-            'source' => static::sourceKey(),
-            'elementId' => $element->id,
-            'cards' => $total > 0 ? $this->cardsHtml($element->id, 1) : '',
-            'total' => $total,
-            'totalPages' => (int)ceil($total / self::PAGE_SIZE),
-            'emptyMessage' => $this->emptyMessage(),
-        ], View::TEMPLATE_MODE_CP);
+        $html = Craft::$app
+            ->getView()
+            ->renderTemplate(
+                'product-review/_fieldlayoutelements/reviews.twig',
+                [
+                    'heading' => $this->selectorLabel(),
+                    'source' => static::sourceKey(),
+                    'elementId' => $element->id,
+                    'cards' => $total > 0 ? $this->cardsHtml($element->id, 1) : '',
+                    'total' => $total,
+                    'totalPages' => (int)ceil($total / self::PAGE_SIZE),
+                    'emptyMessage' => $this->emptyMessage(),
+                ],
+                View::TEMPLATE_MODE_CP,
+            );
 
         return Html::tag('div', $html, $this->containerAttributes($element, $static));
     }

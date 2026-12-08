@@ -13,7 +13,6 @@ use yii\db\Expression;
 
 class ProductQueryBehavior extends Behavior
 {
-
     public function events(): array
     {
         return [
@@ -26,18 +25,19 @@ class ProductQueryBehavior extends Behavior
         /** @var ProductQuery $productQuery */
         $productQuery = $this->owner;
 
-        $reviewAverageQuery = (new Query())
-            ->select([
-                'averageRating' => new Expression($this->averageRatingExpression()),
-                'productId' => 'productId',
-            ])
-            ->from([Table::PRODUCT_REVIEW_REVIEWS . ' reviews'])
-            ->groupBy(['reviews.productId']);
+        $reviewAverageQuery = (new Query())->select([
+            'averageRating' => new Expression($this->averageRatingExpression()),
+            'productId' => 'productId',
+        ])->from([Table::PRODUCT_REVIEW_REVIEWS . ' reviews'])->groupBy(['reviews.productId']);
 
-        $productQuery->subQuery->leftJoin(['reviews' => $reviewAverageQuery], '[[reviews.productId]] = [[commerce_products.id]]');
+        $productQuery->subQuery->leftJoin([
+            'reviews' => $reviewAverageQuery,
+        ], '[[reviews.productId]] = [[commerce_products.id]]');
         // A product with no review rows has nothing to join, and PostgreSQL sorts that NULL first
         // in a descending sort.
-        $productQuery->subQuery->addSelect(['averageRating' => new Expression('COALESCE([[reviews.averageRating]], 0)')]);
+        $productQuery->subQuery->addSelect([
+            'averageRating' => new Expression('COALESCE([[reviews.averageRating]], 0)'),
+        ]);
         $productQuery->query->addSelect('subquery.averageRating as averageRating');
     }
 
@@ -82,7 +82,7 @@ class ProductQueryBehavior extends Behavior
         return sprintf(
             'CASE WHEN COUNT(reviews.rating) = 0 THEN 0 ELSE CAST((CAST(SUM(reviews.rating) as decimal(20,4)) + (%1$d * %2$s)) / (COUNT(reviews.rating) + %1$d) as decimal(10,2)) END',
             $priorWeight,
-            sprintf('%.4F', $catalogueAverage)
+            sprintf('%.4F', $catalogueAverage),
         );
     }
 }

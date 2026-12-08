@@ -7,6 +7,8 @@
 - Improved product query performance by indexing the columns the average-rating aggregate reads, which measured about four times faster on a catalogue of 20,000 products and 400,000 reviews.
 - Fixed `averageRating` being empty rather than `0` for products with no reviews, which sorted them first on PostgreSQL.
 - Stopped tracking `composer.lock`, which Composer ignores when a site installs the plugin.
+- Added contributor documentation recording engineering decisions, product decisions and codebase rules.
+- Added Mago formatting and linting, a pre-commit hook, and unit and integration tests for contributors.
 
 ## 5.2.0 - 2026-08-30
 

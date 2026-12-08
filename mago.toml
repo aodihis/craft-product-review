@@ -1,0 +1,24 @@
+php-version = "8.2.0"
+
+[source]
+paths = ["src", "tests", "tooling/install-hooks.php", "tooling/mago/src","tooling/mago/worker.php", "tooling/mago/tests/run.php"]
+includes = ["vendor"]
+
+[formatter]
+end-of-line = "auto"
+empty-line-before-return = true
+empty-line-after-control-structure = true
+space-after-cast-unary-prefix-operators = false
+space-before-closure-parameter-list-parenthesis = false
+
+[linter]
+baseline = "lint-baseline.toml"
+baseline-variant = "loose"
+
+[linter.rules]
+no-global = { enabled = false }
+strict-types = { enabled = false }
+literal-named-argument = { enabled = false }
+
+[extension-hosts.product-review]
+command = ["php", "tooling/mago/worker.php"]

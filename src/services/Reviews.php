@@ -58,9 +58,14 @@ class Reviews extends Component
      * @throws InvalidConfigException
      * @throws InvalidArgumentException if the status criterion is not recognised
      */
-    public function getReviews(array $criteria = [], string $sort = 'dateCreated DESC', int $limit = null, int $offset = 0): array
-    {
+    public function getReviews(
+        array $criteria = [],
+        string $sort = 'dateCreated DESC',
+        int $limit = null,
+        int $offset = 0,
+    ): array {
         $query = $this->_buildReviewQuery($criteria, $sort, $limit, $offset);
+
         return $this->_buildReviewModels($query->all());
     }
 
@@ -75,15 +80,16 @@ class Reviews extends Component
         if (!$record) {
             return null;
         }
+
         return $this->_buildReviewModels([$record])[0];
     }
 
     public function getTotalReviews(array $criteria): int
     {
         $query = $this->_buildReviewQuery($criteria);
+
         return $query->count();
     }
-
 
     /**
      * @returns ModelsReview[]
@@ -100,6 +106,7 @@ class Reviews extends Component
         if ($rating) {
             $criteria['rating'] = $rating;
         }
+
         return $this->getReviews($criteria, $sort);
     }
 
@@ -108,7 +115,7 @@ class Reviews extends Component
         $query = (new Query())
             ->select([
                 'COUNT(id) as total',
-                'rating'
+                'rating',
             ])
             ->from([Table::PRODUCT_REVIEW_REVIEWS . ' reviews'])
             ->where(['productId' => $productId])
@@ -121,10 +128,11 @@ class Reviews extends Component
         $this->_applyStatusCondition($query, ModelsReview::STATUS_LIVE);
 
         $reviewCount = $query->all();
-        return array_map(static function ($rows){
+
+        return array_map(static function($rows) {
             return [
                 'total' => $rows['total'],
-                'rating' => $rows['rating']
+                'rating' => $rows['rating'],
             ];
         }, $reviewCount);
     }
@@ -135,7 +143,8 @@ class Reviews extends Component
      */
     public function getReviewHistoryForUser(int $reviewerId, string $sort = 'dateCreated DESC'): array
     {
-        $criteria = ['status' =>  ModelsReview::STATUS_LIVE, 'reviewerId' => $reviewerId];
+        $criteria = ['status' => ModelsReview::STATUS_LIVE, 'reviewerId' => $reviewerId];
+
         return $this->getReviews($criteria, $sort);
     }
 
@@ -147,10 +156,9 @@ class Reviews extends Component
     {
         return $this->getReviews([
             'status' => ModelsReview::STATUS_PENDING,
-            'reviewerId' => $userId
+            'reviewerId' => $userId,
         ]);
     }
-
 
     /**
      * @throws \yii\db\Exception
@@ -166,8 +174,9 @@ class Reviews extends Component
             $record = Review::findOne($model->id);
 
             if (!$record) {
-                throw new RuntimeException(Craft::t('product-review', 'No review exists with the ID “{id}”',
-                    ['id' => $model->id]));
+                throw new RuntimeException(Craft::t('product-review', 'No review exists with the ID “{id}”', [
+                    'id' => $model->id,
+                ]));
             }
         }
 
@@ -207,7 +216,6 @@ class Reviews extends Component
         $db = Craft::$app->getDb();
         $transaction = $db->beginTransaction();
 
-
         try {
             $record->save(false);
             $model->id = $record->id;
@@ -223,6 +231,7 @@ class Reviews extends Component
                     $reviewVariant->save(false);
                 }
             }
+
             $transaction->commit();
         } catch (Exception $e) {
             $transaction->rollBack();
@@ -248,19 +257,21 @@ class Reviews extends Component
      */
     public function getCatalogueAverageRating(): float
     {
-        $average = Craft::$app->getCache()->getOrSet(
-            self::CATALOGUE_AVERAGE_CACHE_KEY,
-            static function() {
-                $value = (new Query())
-                    ->from([Table::PRODUCT_REVIEW_REVIEWS])
-                    ->where(['not', ['rating' => null]])
-                    ->average('rating');
+        $average = Craft::$app
+            ->getCache()
+            ->getOrSet(
+                self::CATALOGUE_AVERAGE_CACHE_KEY,
+                static function() {
+                    $value = (new Query())
+                        ->from([Table::PRODUCT_REVIEW_REVIEWS])
+                        ->where(['not', ['rating' => null]])
+                        ->average('rating');
 
-                // average() gives null when no row is rated, and a string on some drivers.
-                return (float)($value ?? 0);
-            },
-            self::CATALOGUE_AVERAGE_CACHE_DURATION
-        );
+                    // average() gives null when no row is rated, and a string on some drivers.
+                    return (float)($value ?? 0);
+                },
+                self::CATALOGUE_AVERAGE_CACHE_DURATION,
+            );
 
         return (float)$average;
     }
@@ -291,6 +302,7 @@ class Reviews extends Component
     public function isOrderAlreadyReviewed(int $orderId): bool
     {
         $totalCount = Review::find()->where(['orderId' => $orderId])->count();
+
         return $totalCount > 0;
     }
 
@@ -368,13 +380,10 @@ class Reviews extends Component
     {
         $variantIds = $this->_variantIdsByReviewId(array_column($records, 'id'));
 
-        return array_map(
-            fn(array $record): ModelsReview => $this->_buildReviewModel(
-                $record,
-                $variantIds[(int)$record['id']] ?? []
-            ),
-            $records
-        );
+        return array_map(fn(array $record): ModelsReview => $this->_buildReviewModel(
+            $record,
+            $variantIds[(int)$record['id']] ?? [],
+        ), $records);
     }
 
     /**
@@ -445,6 +454,7 @@ class Reviews extends Component
                 if ($maxDaysToReview) {
                     $query->andWhere(['>', 'reviews.dateCreated', $this->_reviewWindowCutoff($maxDaysToReview)]);
                 }
+
                 break;
 
             case ModelsReview::STATUS_EXPIRED:
@@ -455,6 +465,7 @@ class Reviews extends Component
                     // With no window configured nothing can expire, so match no rows.
                     $query->andWhere('1=0');
                 }
+
                 break;
 
             default:
@@ -500,6 +511,7 @@ class Reviews extends Component
         if ($offset) {
             $query->offset($offset);
         }
+
         if ($sort) {
             $query->orderBy($sort);
             // Every caller sorts on a column that repeats — dateCreated above all, since
@@ -510,6 +522,7 @@ class Reviews extends Component
             // a sort that is already unique.
             $query->addOrderBy('reviews.id DESC');
         }
+
         return $query;
     }
 }

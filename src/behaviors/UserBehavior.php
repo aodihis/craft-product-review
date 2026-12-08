@@ -10,7 +10,6 @@ use yii\base\InvalidConfigException;
 
 class UserBehavior extends Behavior
 {
-
     /**
      * @throws InvalidConfigException
      */
@@ -18,6 +17,7 @@ class UserBehavior extends Behavior
     {
         /** @var User $user */
         $user = $this->owner;
+
         return Plugin::getInstance()->getReviews()->getReviewHistoryForUser($user->id);
     }
 
@@ -29,7 +29,7 @@ class UserBehavior extends Behavior
     {
         /** @var User $user */
         $user = $this->owner;
+
         return Plugin::getInstance()->getReviews()->getItemToReviewForUser($user->id);
     }
-
 }

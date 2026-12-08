@@ -11,3 +11,6 @@ parameters:
     scanDirectories:
         - vendor/craftcms/cms/src
         - vendor/craftcms/commerce/src
+
+    parallel:
+        maximumNumberOfProcesses: 1

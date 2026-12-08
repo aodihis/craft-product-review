@@ -65,7 +65,7 @@ class Plugin extends BasePlugin
         $this->_registerComponents();
 
         // Defer most setup tasks until Craft is fully initialized
-        Craft::$app->onInit(function () {
+        Craft::$app->onInit(function() {
             $this->attachEventHandlers();
         });
     }
@@ -101,7 +101,6 @@ class Plugin extends BasePlugin
         $this->registerCraftVariable();
         $this->registerPermissions();
         $this->registerFieldLayoutUiElements();
-
     }
 
     /**
@@ -122,7 +121,7 @@ class Plugin extends BasePlugin
         Event::on(
             FieldLayout::class,
             FieldLayout::EVENT_DEFINE_UI_ELEMENTS,
-            static function (DefineFieldLayoutElementsEvent $event) {
+            static function(DefineFieldLayoutElementsEvent $event) {
                 /** @var FieldLayout $layout */
                 $layout = $event->sender;
 
@@ -132,10 +131,11 @@ class Plugin extends BasePlugin
                 foreach (BaseReviewsUiElement::SOURCES as $class) {
                     if ($layout->type === $class::elementType()) {
                         $event->elements[] = $class;
+
                         return;
                     }
                 }
-            }
+            },
         );
     }
 
@@ -144,7 +144,7 @@ class Plugin extends BasePlugin
         Event::on(
             UserPermissions::class,
             UserPermissions::EVENT_REGISTER_PERMISSIONS,
-            static function (RegisterUserPermissionsEvent $event) {
+            static function(RegisterUserPermissionsEvent $event) {
                 $event->permissions[] = [
                     'heading' => Craft::t('product-review', 'Product Review'),
                     'permissions' => [
@@ -153,23 +153,19 @@ class Plugin extends BasePlugin
                         ],
                     ],
                 ];
-            }
+            },
         );
     }
 
     private function registerCraftVariable(): void
     {
-        Event::on(
-            CraftVariable::class,
-            CraftVariable::EVENT_INIT,
-            function(YiiEvent $e) {
-                /** @var CraftVariable $variable */
-                $variable = $e->sender;
+        Event::on(CraftVariable::class, CraftVariable::EVENT_INIT, function(YiiEvent $e) {
+            /** @var CraftVariable $variable */
+            $variable = $e->sender;
 
-                // Attach a service:
-                $variable->set('productReview', FrontEnd::class);
-            }
-        );
+            // Attach a service:
+            $variable->set('productReview', FrontEnd::class);
+        });
     }
 
     private function registerCpRules(): void
@@ -177,80 +173,61 @@ class Plugin extends BasePlugin
         Event::on(
             UrlManager::class,
             UrlManager::EVENT_REGISTER_CP_URL_RULES,
-            static function (RegisterUrlRulesEvent $event) {
+            static function(RegisterUrlRulesEvent $event) {
                 $event->rules['product-review'] = 'product-review/review-cp/index';
                 $event->rules['product-review/index'] = 'product-review/review-cp/index';
                 $event->rules['product-review/review/<id:\d+>'] = 'product-review/review-cp/view';
 
                 // ...
-            }
+            },
         );
     }
 
     private function registerUserBehavior(): void
     {
-        Event::on(
-            User::class,
-            Model::EVENT_DEFINE_BEHAVIORS,
-            static function (DefineBehaviorsEvent $event) {
-                $event->behaviors['product-review:user'] = UserBehavior::class;
-
-            }
-        );
+        Event::on(User::class, Model::EVENT_DEFINE_BEHAVIORS, static function(DefineBehaviorsEvent $event) {
+            $event->behaviors['product-review:user'] = UserBehavior::class;
+        });
     }
 
     private function registerProductBehavior(): void
     {
-        Event::on(
-            Product::class,
-            Model::EVENT_DEFINE_BEHAVIORS,
-            function(DefineBehaviorsEvent $event) {
-                $event->behaviors['product-review:product'] = ProductBehavior::class;
-            }
-        );
+        Event::on(Product::class, Model::EVENT_DEFINE_BEHAVIORS, function(DefineBehaviorsEvent $event) {
+            $event->behaviors['product-review:product'] = ProductBehavior::class;
+        });
 
-        Event::on(
-            ProductQuery::class,
-            Model::EVENT_DEFINE_BEHAVIORS,
-            function(DefineBehaviorsEvent $event) {
-                $event->behaviors['product-review:product-query'] = ProductQueryBehavior::class;
-            }
-        );
+        Event::on(ProductQuery::class, Model::EVENT_DEFINE_BEHAVIORS, function(DefineBehaviorsEvent $event) {
+            $event->behaviors['product-review:product-query'] = ProductQueryBehavior::class;
+        });
 
         Event::on(
             Product::class,
             Element::EVENT_REGISTER_TABLE_ATTRIBUTES,
-            function (RegisterElementTableAttributesEvent $event) {
+            function(RegisterElementTableAttributesEvent $event) {
                 $event->tableAttributes['averageRating'] = ['label' => Craft::t('product-review', 'Rating')];
-            }
+            },
         );
 
         Event::on(
             Product::class,
             Element::EVENT_REGISTER_SORT_OPTIONS,
-            function (RegisterElementSortOptionsEvent $event) {
+            function(RegisterElementSortOptionsEvent $event) {
                 $event->sortOptions['averageRating'] = Craft::t('product-review', 'Rating');
-            }
+            },
         );
-
     }
 
     private function registerOnOrderStatusChange(): void
     {
+        Event::on(OrderHistories::class, OrderHistories::EVENT_ORDER_STATUS_CHANGE, function(OrderStatusEvent $event) {
+            // @var OrderHistory $orderHistory
+            $orderHistory = $event->orderHistory;
+            /** @var Order $order */
+            $order = $event->order;
 
-        Event::on(
-            OrderHistories::class,
-            OrderHistories::EVENT_ORDER_STATUS_CHANGE,
-            function (OrderStatusEvent $event) {
-                // @var OrderHistory $orderHistory
-                $orderHistory = $event->orderHistory;
-                /** @var Order $order */
-                $order = $event->order;
-
-                if ($orderHistory->getNewStatus()->handle === $this->getSettings()->orderStatusToReview) {
-                    $this->getReviews()->createReviewForOrder($order);
-                }
+            if ($orderHistory->getNewStatus()->handle === $this->getSettings()->orderStatusToReview) {
+                $this->getReviews()->createReviewForOrder($order);
             }
-        );
+        });
     }
 }

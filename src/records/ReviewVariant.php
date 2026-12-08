@@ -20,7 +20,6 @@ use yii\db\ActiveQueryInterface;
  */
 class ReviewVariant extends ActiveRecord
 {
-
     public static function tableName(): string
     {
         return Table::PRODUCT_REVIEW_VARIANTS;
@@ -30,5 +29,4 @@ class ReviewVariant extends ActiveRecord
     {
         return self::hasOne(Variant::class, ['id' => 'variantId']);
     }
-
 }

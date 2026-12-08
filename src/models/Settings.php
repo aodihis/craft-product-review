@@ -71,7 +71,6 @@ class Settings extends Model
         return self::$defaultMaxReviewLimit;
     }
 
-
     protected function defineRules(): array
     {
         $rules = parent::defineRules();
@@ -89,6 +88,7 @@ class Settings extends Model
         // A negative weight would drag ratings away from the site average rather than towards it,
         // and takes the divisor towards zero.
         $rules[] = [['bayesianPriorWeight'], 'integer', 'min' => 0];
+
         return $rules;
     }
 }

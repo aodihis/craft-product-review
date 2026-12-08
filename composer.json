@@ -15,12 +15,20 @@
     "craftcms/commerce": "^5.0.0"
   },
   "require-dev": {
-    "craftcms/ecs": "dev-main",
-    "craftcms/phpstan": "dev-main"
+    "carthage-software/mago": "^1.65",
+    "craftcms/phpstan": "dev-main",
+    "phpstan/phpstan": "^1.12",
+    "phpunit/phpunit": "^11"
   },
   "autoload": {
     "psr-4": {
       "aodihis\\productreview\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "ProductReview\\Mago\\": "tooling/mago/src/",
+      "aodihis\\productreview\\tests\\": "tests/"
     }
   },
   "extra": {
@@ -30,9 +38,22 @@
     "documentationUrl": "https://github.com/aodihis/craft-product-review"
   },
   "scripts": {
-    "check-cs": "ecs check --ansi",
-    "fix-cs": "ecs check --ansi --fix",
-    "phpstan": "phpstan --memory-limit=1G"
+    "fmt": "mago fmt",
+    "fmt:check": "mago fmt --check",
+    "lint": "mago lint",
+    "lint:test": "@php tooling/mago/tests/run.php",
+    "phpstan": "phpstan --memory-limit=1G",
+    "test": "phpunit",
+    "check": [
+      "@fmt:check",
+      "@lint",
+      "@phpstan",
+      "@lint:test",
+      "@test"
+    ],
+    "hooks": "@php tooling/install-hooks.php",
+    "post-install-cmd": "@hooks",
+    "post-update-cmd": "@hooks"
   },
   "config": {
     "sort-packages": true,
@@ -41,7 +62,8 @@
     },
     "allow-plugins": {
       "yiisoft/yii2-composer": true,
-      "craftcms/plugin-installer": true
+      "craftcms/plugin-installer": true,
+      "php-http/discovery": false
     }
   }
 }

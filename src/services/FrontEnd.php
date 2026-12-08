@@ -12,12 +12,17 @@ class FrontEnd extends Component
     /**
      * @throws InvalidConfigException
      */
-    public function getReviews(int $rating = null, ?string $status = Review::STATUS_LIVE,  ?string $sort = 'dateUpdated DESC', int $limit = 10): array
-    {
+    public function getReviews(
+        int $rating = null,
+        ?string $status = Review::STATUS_LIVE,
+        ?string $sort = 'dateUpdated DESC',
+        int $limit = 10,
+    ): array {
         $criteria = ['status' => $status];
         if ($rating) {
             $criteria['rating'] = $rating;
         }
+
         return Plugin::getInstance()->reviews->getReviews($criteria, $sort, $limit);
     }
 
@@ -28,5 +33,4 @@ class FrontEnd extends Component
     {
         return Plugin::getInstance()->reviews->getReviewById($id, $status);
     }
-
 }

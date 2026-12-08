@@ -10,7 +10,6 @@ use yii\base\InvalidConfigException;
  */
 trait Services
 {
-
     /**
      * @throws InvalidConfigException
      */
@@ -22,7 +21,7 @@ trait Services
     private function _registerComponents(): void
     {
         $this->setComponents([
-            'reviews' => Reviews::class
+            'reviews' => Reviews::class,
         ]);
     }
 }
