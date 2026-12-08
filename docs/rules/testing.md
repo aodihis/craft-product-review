@@ -1,6 +1,14 @@
 # Testing rules
 
-There is no automated test suite. Run `composer phpstan`, then test on a real Craft 5 site with Commerce 5, with the plugin required as a Composer path repository.
+Run `composer check` first.
+
+| Tests | Run with | Needs |
+| --- | --- | --- |
+| Unit, in `tests/unit/` | `composer test` | Nothing else |
+| Integration, `tests/integration/run.php` | `php path/to/product-review/tests/integration/run.php` from the site root | A `dev` site with Craft 5, Commerce 5 and the plugin installed. It rolls back what it creates |
+| Lint rules, in `tooling/mago/tests/` | `composer lint:test` | Nothing else |
+
+The integration test does not cover HTTP requests or control panel screens. Check those by hand.
 
 ## What to cover
 

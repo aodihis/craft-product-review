@@ -44,7 +44,6 @@ class Review extends Model
     public ?DateTime $dateUpdated = null;
     public ?string $uid = null;
 
-
     private ?Product $_product = null;
     private ?User $_reviewer = null;
 
@@ -55,7 +54,6 @@ class Review extends Model
     /** @var Purchasable[]|Variant[] */
     private array $_variants = [];
 
-
     public function getProduct(): ?Product
     {
         if ($this->_product) {
@@ -64,11 +62,11 @@ class Review extends Model
 
         if ($this->productId) {
             $this->_product = Product::find()->id($this->productId)->one();
+
             return $this->_product;
         }
 
         return null;
-
     }
 
     public function getReviewer(): ?User
@@ -79,8 +77,10 @@ class Review extends Model
 
         if ($this->reviewerId) {
             $this->_reviewer = User::find()->id($this->reviewerId)->one();
+
             return $this->_reviewer;
         }
+
         return null;
     }
 
@@ -90,7 +90,7 @@ class Review extends Model
     public function setVariants(array $variants): void
     {
         $this->_variants = $variants;
-        $this->variantIds = array_map(static function ($variant) {
+        $this->variantIds = array_map(static function($variant) {
             return $variant->id;
         }, $variants);
     }
@@ -100,7 +100,6 @@ class Review extends Model
         $this->_variants[] = $variant;
         $this->variantIds[] = $variant->id;
     }
-
 
     /**
      * @return Purchasable[]|Variant[]
@@ -113,6 +112,7 @@ class Review extends Model
 
         if ($this->variantIds) {
             $this->_variants = Variant::find()->id($this->variantIds)->all();
+
             return $this->_variants;
         }
 
@@ -251,11 +251,30 @@ class Review extends Model
         $settings = Plugin::getInstance()->getSettings();
         $maxRating = $settings->maxRating;
         $rules = parent::defineRules();
-        $rules[] = [['id', 'productId', 'orderId', 'reviewerId', 'rating', 'comment', 'updateCount', 'dateCreated', 'dateUpdated'], 'safe'];
+        $rules[] = [
+            [
+                'id',
+                'productId',
+                'orderId',
+                'reviewerId',
+                'rating',
+                'comment',
+                'updateCount',
+                'dateCreated',
+                'dateUpdated',
+            ],
+            'safe',
+        ];
         $rules[] = [['productId', 'orderId', 'variantIds', 'reviewerId'], 'required'];
-        $rules[] = ['rating', 'integer', 'min' => 1, 'max' => $maxRating, 'when' => function ($model) {
-            return $model->updateCount > 0;
-        }];
+        $rules[] = [
+            'rating',
+            'integer',
+            'min' => 1,
+            'max' => $maxRating,
+            'when' => function($model) {
+                return $model->updateCount > 0;
+            },
+        ];
 
         // 0 means no limit, so the rule is left out entirely rather than added with a max of zero.
         //
@@ -269,7 +288,7 @@ class Review extends Model
         }
 
         $rules[] = ['updateCount', 'validateReviewWindow'];
+
         return $rules;
     }
-
 }

@@ -81,18 +81,24 @@ The plugin does nothing until an order status is chosen in its settings, so set 
 ### Quality tooling
 
 ```bash
-composer check-cs    # ecs
-composer fix-cs      # ecs --fix
+composer fmt         # mago fmt
+composer lint        # mago lint, including the project rules in tooling/mago
 composer phpstan     # level 5, configured in phpstan.neon
+composer test        # unit tests
+composer check       # all of the above, plus the rule fixtures
+composer hooks       # enable the pre-commit hook; composer install does this too
 ```
+
+Run `composer check` before handing work over. The integration test needs a development Craft site:
+`php path/to/product-review/tests/integration/run.php`, run from the site root.
+
+`lint-baseline.toml` holds the issues that predate the linter. Fix anything new rather than
+regenerating it. Comments on individual lines are now a lint error: use a docblock of at most 50
+words on the function, class or file.
 
 **PHPStan is clean at level 5. Keep it that way** — any finding is one you introduced, so fix it
 rather than adding it to a baseline. Level 8 still reports pre-existing issues, mostly missing
 iterable value types, so raising the level is a separate piece of work.
-
-Do not run `composer fix-cs` on Windows without checking the diff first. Every file in the repo is
-CRLF in the working copy, `.gitattributes` normalises to LF on commit, and ECS wants to rewrite all
-of them. The result is a diff touching every file and burying the real change.
 
 ## Rules and decisions
 

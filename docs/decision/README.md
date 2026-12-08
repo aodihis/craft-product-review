@@ -13,6 +13,7 @@ Why the plugin is built the way it is. Decisions about how it behaves for stores
 | [0007](0007-review-panels-are-ui-elements.md) | Review panels are field layout UI elements | Accepted |
 | [0008](0008-index-and-cache-for-average-rating.md) | Index and cache the average rating | Accepted |
 | [0009](0009-do-not-commit-composer-lock.md) | Do not commit `composer.lock` | Accepted |
+| [0010](0010-mago-for-format-and-lint.md) | Use Mago to format and lint | Accepted |
 
 ## Adding a record
 

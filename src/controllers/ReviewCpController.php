@@ -2,7 +2,6 @@
 
 namespace aodihis\productreview\controllers;
 
-
 use aodihis\productreview\fieldlayoutelements\BaseReviewsUiElement;
 use aodihis\productreview\models\Review;
 use aodihis\productreview\Plugin;
@@ -37,6 +36,7 @@ class ReviewCpController extends Controller
     public function actionIndex(): Response
     {
         $maxRating = Plugin::getInstance()->getSettings()->getMaxRating();
+
         return $this->renderTemplate('product-review/index', compact('maxRating'));
     }
 
@@ -46,6 +46,7 @@ class ReviewCpController extends Controller
     public function actionView(int $id): Response
     {
         $review = Plugin::getInstance()->getReviews()->getReviewById($id);
+
         return $this->renderTemplate('product-review/_view', compact('review'));
     }
 
@@ -113,12 +114,15 @@ class ReviewCpController extends Controller
         if ($filterProductId) {
             $criteria['productId'] = $filterProductId;
         }
+
         if ($filterReviewerId) {
             $criteria['reviewerId'] = $filterReviewerId;
         }
+
         if ($filterRating) {
             $criteria['rating'] = $filterRating;
         }
+
         /** @var Review[] $reviews */
         $reviews = Plugin::getInstance()->getReviews()->getReviews($criteria, 'dateCreated DESC', 10, $offset);
         $total = Plugin::getInstance()->getReviews()->getTotalReviews($criteria);
@@ -153,9 +157,10 @@ class ReviewCpController extends Controller
                 'url' => $review->getCpViewUrl(),
             ];
         }
+
         return $this->asJson([
             'pagination' => AdminTable::paginationLinks($currentPage, $total, $limit),
-            'data' => $rows
+            'data' => $rows,
         ]);
     }
 }

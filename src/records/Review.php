@@ -21,7 +21,6 @@ use yii\db\ActiveQueryInterface;
  */
 class Review extends ActiveRecord
 {
-
     public static function tableName(): string
     {
         return Table::PRODUCT_REVIEW_REVIEWS;

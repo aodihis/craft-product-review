@@ -1,5 +1,6 @@
 # Do not export those files in the Composer archive (lighter dependency)
 .gitattributes export-ignore
+.githooks/ export-ignore
 .github/ export-ignore
 .gitignore export-ignore
 AGENTS.md export-ignore
@@ -8,12 +9,18 @@ README.md export-ignore
 SECURITY.md export-ignore
 composer.lock export-ignore
 docs/ export-ignore
-ecs.php export-ignore
+lint-baseline.toml export-ignore
+mago.toml export-ignore
 package-lock.json export-ignore
 package.json export-ignore
 phpstan.neon export-ignore
+phpunit.xml.dist export-ignore
 stubs/ export-ignore
 tests/ export-ignore
+tooling/ export-ignore
 
 # Auto-detect text files and perform LF normalization
 * text=auto
+
+# Git runs hooks with sh, which needs LF line endings.
+.githooks/* text eol=lf

@@ -24,6 +24,7 @@ class m260901_000000_add_product_rating_index extends Migration
     public function safeUp(): bool
     {
         $this->createIndexIfMissing(Table::PRODUCT_REVIEW_REVIEWS, ['productId', 'rating']);
+
         return true;
     }
 
@@ -33,6 +34,7 @@ class m260901_000000_add_product_rating_index extends Migration
     public function safeDown(): bool
     {
         $this->dropIndexIfExists(Table::PRODUCT_REVIEW_REVIEWS, ['productId', 'rating']);
+
         return true;
     }
 }

@@ -9,7 +9,6 @@ use yii\base\InvalidConfigException;
 
 class ProductBehavior extends Behavior
 {
-
     public ?float $averageRating = 0;
 
     /**
@@ -19,6 +18,7 @@ class ProductBehavior extends Behavior
     {
         /** @var Product $product */
         $product = $this->owner;
+
         return Plugin::getInstance()->getReviews()->getProductReviews($product->id, $rating, $sort);
     }
 
@@ -29,6 +29,7 @@ class ProductBehavior extends Behavior
     {
         /** @var Product $product */
         $product = $this->owner;
+
         return Plugin::getInstance()->getReviews()->getRatingCountInList($product->id);
     }
 }
