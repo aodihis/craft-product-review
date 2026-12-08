@@ -51,7 +51,7 @@
       "@lint:test",
       "@test"
     ],
-    "hooks": "git config core.hooksPath .githooks",
+    "hooks": "@php tooling/install-hooks.php",
     "post-install-cmd": "@hooks",
     "post-update-cmd": "@hooks"
   },

@@ -86,7 +86,7 @@ composer lint        # mago lint, including the project rules in tooling/mago
 composer phpstan     # level 5, configured in phpstan.neon
 composer test        # unit tests
 composer check       # all of the above, plus the rule fixtures
-composer hooks       # enable the pre-commit hook; composer install does this too
+composer hooks       # enable the pre-commit hook, unless you already set a hooks path; install does this too
 ```
 
 Run `composer check` before handing work over. The integration test needs a development Craft site:

@@ -1,7 +1,7 @@
 php-version = "8.2.0"
 
 [source]
-paths = ["src", "tests", "tooling/mago/src", "tooling/mago/worker.php", "tooling/mago/tests/run.php"]
+paths = ["src", "tests", "tooling/install-hooks.php", "tooling/mago/src","tooling/mago/worker.php", "tooling/mago/tests/run.php"]
 includes = ["vendor"]
 
 [formatter]
